@@ -112,11 +112,9 @@ RUN --mount=type=cache,target=/root/.cache/pnpm \
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
-# ---- Pi agent config --------------------------------------------------------
-COPY pi-config/guardrails.ts /home/node/.pi/agent/extensions/guardrails.ts
-COPY pi-config/settings.json /home/node/.pi/agent/settings.json
-
 # ---- Workspace + permissions -------------------------------------------------
+# Pi config (guardrails.ts, settings.json) is mounted at runtime by the
+# host-side pi provider — not baked into the image.
 RUN mkdir -p /workspace/group /workspace/extra /home/node/.pi/agent/extensions /home/node/.pi/agent/sessions && \
     chown -R node:node /workspace /home/node/.pi && \
     chmod 777 /home/node
