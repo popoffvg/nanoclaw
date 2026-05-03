@@ -23,6 +23,7 @@ ARG CLAUDE_CODE_VERSION=2.1.116
 ARG AGENT_BROWSER_VERSION=latest
 ARG VERCEL_VERSION=52.2.1
 ARG BUN_VERSION=1.3.12
+ARG PI_VERSION=0.72.1
 
 # ---- System dependencies -----------------------------------------------------
 # tini: correct PID 1 / signal forwarding so outbound.db writes finalize on
@@ -104,13 +105,20 @@ RUN --mount=type=cache,target=/root/.cache/pnpm \
 RUN --mount=type=cache,target=/root/.cache/pnpm \
     pnpm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
+RUN --mount=type=cache,target=/root/.cache/pnpm \
+    pnpm install -g "@mariozechner/pi-coding-agent@${PI_VERSION}"
+
 # ---- Entrypoint --------------------------------------------------------------
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
+# ---- Pi agent config --------------------------------------------------------
+COPY pi-config/guardrails.ts /home/node/.pi/agent/extensions/guardrails.ts
+COPY pi-config/settings.json /home/node/.pi/agent/settings.json
+
 # ---- Workspace + permissions -------------------------------------------------
-RUN mkdir -p /workspace/group /workspace/extra && \
-    chown -R node:node /workspace && \
+RUN mkdir -p /workspace/group /workspace/extra /home/node/.pi/agent/extensions /home/node/.pi/agent/sessions && \
+    chown -R node:node /workspace /home/node/.pi && \
     chmod 777 /home/node
 
 USER node
