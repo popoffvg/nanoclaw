@@ -1,0 +1,11 @@
+{
+  "quietStartup": true,
+  "extensions": [
+    "/home/node/.pi/agent/extensions/guardrails.ts",
+    "/workspace/tools/add-vault-note/index.ts"
+  ],
+  "defaultThinkingLevel": "low",
+  "pi-tilth": {
+    "enabled": false
+  }
+}
